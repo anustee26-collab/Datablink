@@ -1,0 +1,81 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<section class="contact-section dark-theme-section">
+    <div class="container container-small">
+        <h1 class="section-title text-gradient">Contact Us</h1>
+        <p class="section-subtitle">Have a question or want to work together? Send us a message!</p>
+        
+        <div class="contact-card glass-panel">
+            <div class="accent-glow"></div>
+            <!-- Minimal Django Contact Form -->
+            <form method="POST" class="contact-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" placeholder="Your Name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="Your Email Address" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="5" placeholder="How can we help you?" required></textarea>
+                </div>
+                
+                <button type="submit" class="btn-primary glow-btn btn-block">Send Message</button>
+            </form>
+            
+            <!-- Contact Info -->
+            <div class="contact-info">
+                <p>📧 Email: <strong>tanusree2005@gmail.com</strong></p>
+                <p>📞 Phone: <strong>+91 9831246987</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal Overlay -->
+    <div id="success-modal" class="modal-overlay">
+        <div class="modal-card glass-panel">
+            <div class="success-animation">
+                <svg class="success-checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                    <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                    <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                </svg>
+            </div>
+            
+            <h2>Message Sent!</h2>
+            <p>Thank you for reaching out! Your message has been submitted successfully. We’ll get back to you soon.</p>
+            
+            <button id="close-modal-btn" class="btn-primary">Back to Site</button>
+        </div>
+    </div>
+</section>
+
+<!-- Vanilla JavaScript for Modal Toggle & Interaction -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('.contact-form');
+        const modal = document.getElementById('success-modal');
+        const closeBtn = document.getElementById('close-modal-btn');
+
+        if(form && modal) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault(); // Stop normal reload for smooth visualization
+                modal.classList.add('active');
+            });
+        }
+
+        if(closeBtn && modal && form) {
+            closeBtn.addEventListener('click', function() {
+                modal.classList.remove('active');
+                form.reset(); // Reset form fields
+            });
+        }
+    });
+</script>
+{% endblock %}

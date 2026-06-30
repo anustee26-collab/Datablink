@@ -1,0 +1,88 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<section class="team-section dark-theme-section">
+    <div class="container">
+        <h1 class="section-title text-gradient">Meet Our Team</h1>
+        <p class="section-subtitle">A group of passionate individuals dedicated to delivering high-quality results.</p>
+        
+        <div class="team-grid">
+            <!-- Team Member 1 - John Doe (Lead Developer) -->
+            <div class="team-card glass-panel card-glow-pink">
+                <div class="member-img-container">
+                    <div class="img-ring ring-pink"></div>
+                    <img src="https://drive.google.com/uc?export=view&id=1ZfnInRD7DTvSEo8M9-cVNc_RTF2LvuwN" alt="Tanusree Ghosh" class="member-img" onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1ZfnInRD7DTvSEo8M9-cVNc_RTF2LvuwN&sz=w600';">
+                </div>
+                <div class="member-info">
+                    <h3>Tanusree Ghosh</h3>
+                    <p class="member-role text-pink">Developer</p>
+                    <p class="member-bio">Passionate coder specializing in building robust architectures, microservices, and scalable backend solutions.</p>
+                    
+                    <div class="member-skills">
+                        <span class="skill-tag">Django</span>
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">Power Bi</span>
+                    </div>
+                    
+                    <div class="member-contribution">
+                        <strong>Contributions:</strong> Architected core routing structure, views, and static file configuration.
+                    </div>
+                    
+                    
+                </div>
+            </div>
+
+            <!-- Team Member 2 - Alice Smith (UI/UX Designer) -->
+            <div class="team-card glass-panel card-glow-blue">
+                <div class="member-img-container">
+                    <div class="img-ring ring-blue"></div>
+                    <img src="https://drive.google.com/uc?export=view&id=1VJNe4jl_BjeNwU91doDAg6fSeWPYmffv" alt="Sayani Santra" class="member-img" onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1VJNe4jl_BjeNwU91doDAg6fSeWPYmffv&sz=w600';">
+                </div>
+                <div class="member-info">
+                    <h3>Sayani Santra</h3>
+                    <p class="member-role text-blue">developer</p>
+                    <p class="member-bio">Enthusiastic programmer experienced in building reliable backend systems, distributed architectures, and scalable applications.</p>
+                    
+                    <div class="member-skills">
+                        <span class="skill-tag">Python</span>
+                        <span class="skill-tag">Snowflake</span>
+                        <span class="skill-tag">AWS</span>
+                    </div>
+                    
+                    <div class="member-contribution">
+                        <strong>Contributions:</strong> Contributions: Architected core routing structure, views, and static file configuration.
+                    </div>
+                    
+                    
+                </div>
+            </div>
+
+            <!-- Team Member 3 - Bob Johnson (Data Analyst) -->
+            <div class="team-card glass-panel card-glow-cyan">
+                <div class="member-img-container">
+                    <div class="img-ring ring-cyan"></div>
+                    <img src="https://drive.google.com/uc?export=view&id=1YTVeX13jXiaVDogRkSTd_few4a9dfAGD" alt="Anusree" class="member-img" onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1YTVeX13jXiaVDogRkSTd_few4a9dfAGD&sz=w600';">
+                </div>
+                <div class="member-info">
+                    <h3>Anusree Ghosh</h3>
+                    <p class="member-role text-cyan">Data Analyst</p>
+                    <p class="member-bio">Data storyteller turning raw logs and queries into highly interactive dashboards and actionable visual intelligence reports.</p>
+                    
+                    <div class="member-skills">
+                        <span class="skill-tag">SQL</span>
+                        <span class="skill-tag">Power Bi</span>
+                        <span class="skill-tag">AWS</span>
+                    </div>
+                    
+                    <div class="member-contribution">
+                        <strong>Contributions:</strong>Created dynamic charts, graphs, and visualization components to present analytical data in an intuitive and visually engaging way.
+                    </div>
+                    
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

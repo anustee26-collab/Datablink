@@ -1,0 +1,138 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Scoped CSS Stylesheet for Landing Page -->
+<style>
+    /* Slow Zoom Effect on Background Image */
+    .hero-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        animation: zoomSlow 25s ease-in-out infinite alternate;
+        transition: transform 0.5s ease;
+    }
+
+    @keyframes zoomSlow {
+        0% { transform: scale(1.02); }
+        100% { transform: scale(1.1); }
+    }
+
+    /* Ambient drifting particles on the landing page */
+    .hero-container {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-drift-circle {
+        position: absolute;
+        border-radius: 50%;
+        z-index: 2;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        filter: blur(40px);
+    }
+
+    .dc-pink {
+        width: 180px;
+        height: 180px;
+        background: radial-gradient(circle, rgba(236, 72, 153, 0.2) 0%, rgba(236, 72, 153, 0) 70%);
+        top: 20%;
+        left: 20%;
+        animation: floatDrift1 12s ease-in-out infinite alternate;
+    }
+
+    .dc-cyan {
+        width: 220px;
+        height: 220px;
+        background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0) 70%);
+        bottom: 15%;
+        right: 15%;
+        animation: floatDrift2 15s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatDrift1 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(30px, 40px) scale(1.15); }
+    }
+
+    @keyframes floatDrift2 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-40px, -30px) scale(0.9); }
+    }
+
+    /* Text Card Enhancements */
+    .hero-text-card {
+        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-text-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(6, 182, 212, 0.15);
+    }
+
+    /* Shiny Text Gradient Swipe Effect */
+    .hero-text-card h1 {
+        background: linear-gradient(120deg, #ffffff 30%, #c7d2fe 50%, #ffffff 70%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: shineText 6s linear infinite;
+        font-weight: 900;
+        letter-spacing: -1.5px;
+    }
+
+    @keyframes shineText {
+        to { background-position: 200% center; }
+    }
+
+    /* Modern Styled Button Glows */
+    .glow-btn {
+        position: relative;
+        overflow: hidden;
+        border: none;
+        transition: all 0.4s ease;
+    }
+
+    .glow-btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -50%;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(to right, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0) 100%);
+        transform: skewX(-25deg);
+        transition: 0.75s;
+        opacity: 0;
+    }
+
+    .glow-btn:hover::after {
+        left: 125%;
+        opacity: 1;
+    }
+</style>
+
+<!-- Home Hero Section with Background Image and Glassmorphism Card -->
+<div class="hero-container">
+    <!-- Drifting particle circles -->
+    <div class="hero-drift-circle dc-pink"></div>
+    <div class="hero-drift-circle dc-cyan"></div>
+
+    <div class="hero-image-wrapper">
+        <img src="{% static 'Screenshot 2026-06-29 020159.png' %}" alt="My Picture" class="hero-image">
+    </div>
+    
+    <div class="hero-text-card glass-panel">
+        <div class="accent-glow"></div>
+        <h1>Welcome to DataBlink</h1>
+        <p class="hero-quote">"Illuminating hidden patterns in data, turning complexity into meaningful understanding."</p>
+        <div class="hero-cta-group">
+            <a href="/analysis/" class="btn-primary glow-btn">Launch Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

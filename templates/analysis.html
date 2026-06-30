@@ -1,0 +1,1121 @@
+{% extends 'main.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Scoped CSS Stylesheet for Dark Glassmorphism Analytics Page -->
+<style>
+    /* Scope Wrapper */
+    .analysis-page-wrapper {
+        background: transparent;
+        color: var(--text-white);
+        font-family: var(--font-main);
+        padding-bottom: 100px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Scoped Container */
+    .analysis-container {
+        width: 92%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 60px 0;
+    }
+
+    /* Ambient animated blobs behind hero */
+    .ambient-glow-yellow {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255, 219, 0, 0.06) 0%, rgba(255, 219, 0, 0) 70%);
+        top: -100px;
+        right: -50px;
+        z-index: 1;
+        border-radius: 50%;
+        animation: floatBlob 8s ease-in-out infinite alternate;
+        pointer-events: none;
+    }
+
+    .ambient-glow-green {
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, rgba(0, 178, 54, 0.05) 0%, rgba(0, 178, 54, 0) 70%);
+        top: 200px;
+        left: -100px;
+        z-index: 1;
+        border-radius: 50%;
+        animation: floatBlob 10s ease-in-out infinite alternate-reverse;
+        pointer-events: none;
+    }
+
+    @keyframes floatBlob {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(40px) scale(1.1); }
+    }
+
+    /* Hero Banner Section */
+    .analysis-hero {
+        text-align: center;
+        padding: 60px 40px;
+        background: rgba(20, 17, 44, 0.45);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-glass);
+        color: var(--text-white);
+        border-radius: 20px;
+        box-shadow: var(--shadow-lg);
+        position: relative;
+        z-index: 2;
+        margin-bottom: 40px;
+        overflow: hidden;
+    }
+
+    .analysis-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        background-size: 40px 40px;
+        mask-image: radial-gradient(circle, black, transparent 80%);
+        -webkit-mask-image: radial-gradient(circle, black, transparent 80%);
+        opacity: 0.8;
+    }
+
+    .analysis-hero h1 {
+        font-size: 2.85rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-bottom: 15px;
+        line-height: 1.2;
+    }
+
+    .hero-accent {
+        color: #ffdb00; /* Blinkit Yellow */
+        text-shadow: 0 0 10px rgba(255, 219, 0, 0.2);
+    }
+
+    .analysis-hero p {
+        font-size: 1.15rem;
+        color: var(--text-muted);
+        max-width: 700px;
+        margin: 0 auto 35px auto;
+        font-weight: 300;
+        line-height: 1.6;
+    }
+
+    .hero-btn-group {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .hero-btn {
+        padding: 12px 28px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .hero-btn-yellow {
+        background: linear-gradient(135deg, #ffdb00, #f59e0b);
+        color: #0c0a1c;
+        box-shadow: 0 4px 15px rgba(255, 219, 0, 0.25);
+    }
+
+    .hero-btn-yellow:hover {
+        background: linear-gradient(135deg, #ffe53b, #ffdb00);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 219, 0, 0.4);
+    }
+
+    .hero-btn-outline {
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-white);
+        border: 1px solid var(--border-glass);
+    }
+
+    .hero-btn-outline:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.25);
+        transform: translateY(-2px);
+    }
+
+    /* KPI Summary Section */
+    .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-bottom: 40px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .kpi-box {
+        background: var(--bg-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 24px 30px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: var(--transition);
+    }
+
+    .kpi-box:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(255, 219, 0, 0.05);
+        border-color: rgba(255, 219, 0, 0.2);
+    }
+
+    .kpi-icon-circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background-color: rgba(255, 219, 0, 0.08);
+        border: 1.5px solid rgba(255, 219, 0, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: #ffdb00;
+        flex-shrink: 0;
+        text-shadow: 0 0 8px rgba(255, 219, 0, 0.3);
+    }
+
+    .kpi-box:nth-child(2) .kpi-icon-circle {
+        background-color: rgba(0, 178, 54, 0.08);
+        border-color: rgba(0, 178, 54, 0.15);
+        color: #00b236;
+        text-shadow: 0 0 8px rgba(0, 178, 54, 0.3);
+    }
+
+    .kpi-box:nth-child(3) .kpi-icon-circle {
+        background-color: rgba(6, 182, 212, 0.08);
+        border-color: rgba(6, 182, 212, 0.15);
+        color: #06b6d4;
+        text-shadow: 0 0 8px rgba(6, 182, 212, 0.3);
+    }
+
+    .kpi-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kpi-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+    }
+
+    .kpi-num {
+        font-size: 2.15rem;
+        font-weight: 800;
+        color: var(--text-white);
+        line-height: 1.1;
+    }
+
+    /* Grid Layout for Cards */
+    .dashboard-layout-grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .card-full { grid-column: span 12; }
+    .card-half { grid-column: span 6; }
+    .card-large { grid-column: span 8; }
+    .card-small { grid-column: span 4; }
+
+    /* Dashboard Cards styling */
+    .dashboard-card-panel {
+        background-color: var(--bg-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 18px;
+        box-shadow: var(--shadow-md);
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        transition: var(--transition);
+    }
+
+    .dashboard-card-panel:hover {
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .dashboard-card-panel h2 {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--text-white);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dashboard-card-panel h2 i {
+        color: #ffdb00;
+    }
+
+    .card-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-bottom: 25px;
+    }
+
+    /* Flexible Grid inside Cards */
+    .card-split-view {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 35px;
+        align-items: start;
+    }
+
+    .visual-wrapper {
+        position: relative;
+        width: 100%;
+        background-color: rgba(255, 255, 255, 0.01);
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Document Analysis Layout styling */
+    .analysis-text-block {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .analysis-group {
+        border-left: 3.5px solid #ffdb00;
+        padding-left: 18px;
+    }
+
+    .analysis-group-green {
+        border-left-color: #00b236;
+    }
+
+    .analysis-group-charcoal {
+        border-left-color: #06b6d4;
+    }
+
+    .analysis-group h4 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-white);
+        margin-bottom: 6px;
+    }
+
+    .analysis-group p {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    .analysis-group ul {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        list-style: none;
+    }
+
+    .analysis-group ul li {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        position: relative;
+        padding-left: 15px;
+    }
+
+    .analysis-group ul li::before {
+        content: '●';
+        font-size: 8px;
+        color: #ffdb00;
+        position: absolute;
+        left: 0;
+        top: 6px;
+    }
+
+    .analysis-group-green ul li::before {
+        color: #00b236;
+    }
+
+    /* SWOT Matrix styling */
+    .swot-matrix-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-top: 15px;
+    }
+
+    .swot-panel-card {
+        background-color: var(--bg-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .swot-panel-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .swot-panel-card.s-card { border-top: 4px solid #00b236; }
+    .swot-panel-card.w-card { border-top: 4px solid #ef4444; }
+    .swot-panel-card.o-card { border-top: 4px solid #ffdb00; }
+
+    .swot-panel-card h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .swot-panel-card.s-card h3 { color: #00b236; }
+    .swot-panel-card.w-card h3 { color: #ef4444; }
+    .swot-panel-card.o-card h3 { color: #ffdb00; }
+
+    .swot-panel-card ul {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        list-style: none;
+    }
+
+    .swot-panel-card ul li {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        position: relative;
+        padding-left: 15px;
+    }
+
+    .swot-panel-card ul li::before {
+        content: '●';
+        font-size: 8px;
+        position: absolute;
+        left: 0;
+        top: 6px;
+    }
+
+    .swot-panel-card.s-card ul li::before { color: #00b236; }
+    .swot-panel-card.w-card ul li::before { color: #ef4444; }
+    .swot-panel-card.o-card ul li::before { color: #ffdb00; }
+
+    /* Executive summary panel */
+    .exec-summary-panel {
+        background-color: var(--bg-glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border-glass);
+        color: var(--text-white);
+        border-radius: 18px;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        margin-top: 40px;
+        position: relative;
+        z-index: 2;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .exec-summary-panel h2 {
+        color: #ffffff;
+        font-size: 1.65rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 15px;
+    }
+
+    .exec-summary-panel h2 i {
+        color: #ffdb00;
+    }
+
+    .exec-summary-panel p {
+        font-size: 0.975rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .exec-points-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-top: 15px;
+    }
+
+    .exec-point {
+        background-color: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .exec-point h4 {
+        font-size: 0.8rem;
+        color: var(--text-dimmed);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        letter-spacing: 0.05em;
+    }
+
+    .exec-point span {
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-white);
+        display: block;
+    }
+
+    .exec-point span.highlight {
+        color: #ffdb00;
+    }
+
+    /* Responsiveness */
+    @media (max-width: 1024px) {
+        .kpi-row {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .card-large, .card-small, .card-half {
+            grid-column: span 12;
+        }
+
+        .card-split-view {
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .swot-matrix-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .exec-points-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .analysis-hero h1 {
+            font-size: 2.15rem;
+        }
+
+        .analysis-hero p {
+            font-size: 1rem;
+        }
+
+        .hero-btn-group {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .exec-points-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Chart.js and FontAwesome loading scoped to Analytics Page -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="analysis-page-wrapper">
+    <!-- Ambient background glows -->
+    <div class="ambient-glow-yellow"></div>
+    <div class="ambient-glow-green"></div>
+
+    <div class="analysis-container">
+        
+        <!-- 1. Hero Section -->
+        <section class="analysis-hero">
+            <h1>Blinkit Sales <span class="hero-accent">Analytics Dashboard</span></h1>
+            <p>Transforming quick-commerce sales data into actionable business intelligence using Power BI. Explore live visualizations of product splits, checkout channels, and store log metrics.</p>
+        </section>
+
+        <!-- 2. KPI Section with Animated Counters -->
+        <section class="kpi-row">
+            <!-- KPI 1 -->
+            <div class="kpi-box">
+                <div class="kpi-icon-circle">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+                <div class="kpi-details">
+                    <span class="kpi-title">Total Revenue</span>
+                    <span class="kpi-num kpi-run-count" data-target="11.01" data-prefix="₹" data-suffix="M" data-decimals="2">₹0.00M</span>
+                </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="kpi-box">
+                <div class="kpi-icon-circle" style="color: #00b236; background: rgba(0, 178, 54, 0.08);">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                </div>
+                <div class="kpi-details">
+                    <span class="kpi-title">Total Profit</span>
+                    <span class="kpi-num kpi-run-count" data-target="1.36" data-prefix="₹" data-suffix="M" data-decimals="2">₹0.00M</span>
+                </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="kpi-box">
+                <div class="kpi-icon-circle" style="color: #06b6d4; background: rgba(6, 182, 212, 0.08);">
+                    <i class="fa-solid fa-percent"></i>
+                </div>
+                <div class="kpi-details">
+                    <span class="kpi-title">Profit Margin</span>
+                    <span class="kpi-num kpi-run-count" data-target="12.35" data-suffix="%" data-decimals="2">0.00%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Dashboard Visual & Analysis Grid -->
+        <section id="metrics-section" class="dashboard-layout-grid">
+            
+            <!-- Section Title Separator -->
+            <div class="card-full" style="margin-top: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px;">
+                <h3 style="font-size: 1.45rem; font-weight: 700; color: var(--text-white);"><i class="fa-solid fa-chart-bar" style="color: #ffdb00; margin-right: 8px;"></i> Interactive Sales Charts &amp; Diagnostics</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Visualizing exact parameters extracted directly from the Power BI dashboard screenshot.</p>
+            </div>
+
+            <!-- Chart 1: Total Sales by Product Name (Horizontal Bar Chart) -->
+            <div class="dashboard-card-panel card-full">
+                <h2><i class="fa-solid fa-cubes"></i> Total Sales by Product Name</h2>
+                <span class="card-subtitle">Detailed item rankings displaying exact quick-commerce log sales (in ₹ Millions).</span>
+                
+                <div class="card-split-view">
+                    <div class="visual-wrapper" style="height: 380px;">
+                        <canvas id="productChart" style="max-height: 340px;"></canvas>
+                    </div>
+                    
+                    <div class="analysis-text-block">
+                        <div class="analysis-group">
+                            <h4>About the Visual</h4>
+                            <p>This horizontal bar chart ranks the top 10 best-selling items by revenue contribution. It displays exact sales figures, mapping items from the highest-performing category to specific product types.</p>
+                        </div>
+                        <div class="analysis-group analysis-group-green">
+                            <h4>Key Findings &amp; Trends</h4>
+                            <p><strong>Vitamins</strong> leads all products with approximately <strong>₹0.26M</strong> in total sales, followed immediately by <strong>Pet Treats</strong> (<strong>₹0.25M</strong>) and <strong>Cough Syrup</strong> (<strong>₹0.21M</strong>). Basic home supplies like Toilet Cleaner (₹0.20M), Bread (₹0.19M), and Dish Soap (₹0.19M) form a highly robust mid-tier demand, while fresh vegetables (Onions at ₹0.14M) sit at the lower index.</p>
+                        </div>
+                        <div class="analysis-group analysis-group-charcoal">
+                            <h4>Strategic Insights &amp; Recommendations</h4>
+                            <p>The high ranking of healthcare items (Vitamins, Cough Syrup) proves that consumers heavily rely on quick-commerce for urgent, immediate health supplies. Pet Treats' top-tier sales indicate high brand affinity and margin capacity. <strong>Recommendation:</strong> Create immediate health combos (e.g. Cough Syrup + Tissues) and pet value kits to drive larger basket sizes during checkout.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: Total Sales by Category (Doughnut Chart) -->
+            <div class="dashboard-card-panel card-half">
+                <h2><i class="fa-solid fa-shapes"></i> Total Sales by Category</h2>
+                <span class="card-subtitle">Revenue and volume percentage shares across primary store departments.</span>
+                
+                <div class="visual-wrapper" style="height: 250px; margin-bottom: 25px;">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                
+                <div class="analysis-text-block">
+                    <div class="analysis-group">
+                        <h4>About the Visual</h4>
+                        <p>This doughnut chart breaks down department performance, illustrating which category commands the largest share of quick-commerce consumer wallets.</p>
+                    </div>
+                    <div class="analysis-group analysis-group-green">
+                        <h4>Key Findings</h4>
+                        <p><strong>Dairy &amp; Bakery</strong> represents the absolute leader at <strong>12.86% (₹639.22K)</strong> of total revenue. Secondary pillars include Personal Care (11.something%) and Snacks/Beverages (8.93% / ₹444.24K), while Pharmacy and Fruits &amp; Vegetables account for 6.18% (₹307.21K) and 7.2% (₹359K) respectively. Pet Care rests at the bottom share.</p>
+                    </div>
+                    <div class="analysis-group analysis-group-charcoal">
+                        <h4>Business Recommendations</h4>
+                        <p>Dairy &amp; Bakery acts as a "traffic driver" representing predictable recurring purchase patterns. <strong>Recommendation:</strong> Use predictive push alerts for daily staples like fresh milk/bread to capture recurring weekly orders, and use cross-sell banners to direct dairy buyers to high-margin Personal Care items.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 3 & 4: Payment Analysis (Donut Charts) -->
+            <div class="dashboard-card-panel card-half">
+                <h2><i class="fa-solid fa-credit-card"></i> Payment Method Usage &amp; Revenue</h2>
+                <span class="card-subtitle">Transaction distribution counts vs. final cash volume contribution shares.</span>
+                
+                <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                    <div class="visual-wrapper" style="height: 250px; flex: 1; flex-direction: column;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">TX COUNT SHARE</span>
+                        <canvas id="payCountChart"></canvas>
+                    </div>
+                    <div class="visual-wrapper" style="height: 250px; flex: 1; flex-direction: column;">
+                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">REVENUE VOLUME</span>
+                        <canvas id="payRevChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="analysis-text-block">
+                    <div class="analysis-group">
+                        <h4>About the Visual</h4>
+                        <p>A dual-donut comparison tracking transaction frequency count side-by-side with final cash collections across Card, Cash, Wallet, and UPI.</p>
+                    </div>
+                    <div class="analysis-group analysis-group-green">
+                        <h4>Key Findings</h4>
+                        <p>Usage is exceptionally balanced: **Card** takes 25.7% count and 26.03% (₹2.87M) revenue; **Wallet** takes 24.88% count and 25.16% (₹2.77M) revenue; **Cash** takes 25.14% count and 24.66% (₹2.72M) revenue; **UPI** takes 24.28% count and 24.15% (₹2.66M) revenue.</p>
+                    </div>
+                    <div class="analysis-group analysis-group-charcoal">
+                        <h4>Business Recommendations</h4>
+                        <p>Digital payments (Card, Wallet, UPI) represent **75.34%** of sales volume, validating a tech-savvy consumer base. **Recommendation:** Establish wallet cashback milestones to consolidate loyalty. Encourage digital modes over cash-on-delivery to minimize cash-handling reconciliation costs for delivery partners.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 5: Total Revenue and Total Profit by store_id -->
+            <div class="dashboard-card-panel card-full">
+                <h2><i class="fa-solid fa-store"></i> Store Performance Analysis</h2>
+                <span class="card-subtitle">Revenue index distributions across key physical dark store IDs.</span>
+                
+                <div class="card-split-view">
+                    <div class="visual-wrapper" style="height: 330px;">
+                        <canvas id="storeChart" style="max-height: 290px;"></canvas>
+                    </div>
+                    
+                    <div class="analysis-text-block">
+                        <div class="analysis-group">
+                            <h4>About the Visual</h4>
+                            <p>This vertical bar chart details revenue indexes across top store locations, showing geographical sales variations and dark store efficiency rates.</p>
+                        </div>
+                        <div class="analysis-group analysis-group-green">
+                            <h4>Key Findings</h4>
+                            <p>Sales show a distinct skew, with a handful of locations outperforming: <strong>Store 523</strong> leads all locations, followed by <strong>Store 24</strong> and <strong>Store 23</strong>. Revenue scales down progressively towards Store 909, Store 70, and Store 64, which bring in the lowest relative revenue levels.</p>
+                        </div>
+                        <div class="analysis-group analysis-group-charcoal">
+                            <h4>Business Recommendations</h4>
+                            <p>The revenue discrepancy shows that dark-store location selection and local neighborhood density are paramount. <strong>Recommendation:</strong> Map out inventory category allocations in Store 909 and Store 70 to reflect the layout of Store 523, optimizing the local product mix based on high-performing store patterns.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 6: On-Time % by store_id -->
+            <div class="dashboard-card-panel card-full">
+                <h2><i class="fa-solid fa-truck-fast"></i> Logistics &amp; Delivery On-Time Performance</h2>
+                <span class="card-subtitle">Rider dispatch reliability and delivery timelines per Store ID.</span>
+                
+                <div class="card-split-view">
+                    <div class="visual-wrapper" style="height: 330px;">
+                        <canvas id="deliveryChart" style="max-height: 290px;"></canvas>
+                    </div>
+                    
+                    <div class="analysis-text-block">
+                        <div class="analysis-group">
+                            <h4>About the Visual</h4>
+                            <p>This horizontal bar chart tracks the percentage of orders delivered within the standard Blinkit 10-15 minute threshold across different dark store hubs.</p>
+                        </div>
+                        <div class="analysis-group analysis-group-green">
+                            <h4>Key Findings</h4>
+                            <p>Logistics display exceptional consistency across all store hubs, ranging tightly between **98.7%** (Store 12) and **99.5%** (Store 15). Outlets 1, 9, 15, and 28 achieve the highest on-time marks, indicating optimized regional rider dispatches.</p>
+                        </div>
+                        <div class="analysis-group analysis-group-charcoal">
+                            <h4>Operational Implications</h4>
+                            <p>Near-perfect delivery speeds form a powerful customer retention engine. <strong>Recommendation:</strong> Maintain this operational standard by rolling out congestion routing updates for riders, and reward regional dispatch managers at Store 15 to incentivize continued logistics excellence.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Strategic Insights (SWOT) Section -->
+            <div id="dashboard-insights" class="card-full" style="margin-top: 30px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 10px;">
+                <h3 style="font-size: 1.45rem; font-weight: 700; color: var(--text-white);"><i class="fa-solid fa-compass" style="color: #ffdb00; margin-right: 8px;"></i> Strategic Intelligence Dashboard</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Consolidating Power BI indicators into business strengths, operational threats, and category channels.</p>
+            </div>
+
+            <div class="card-full" style="margin-bottom: 20px;">
+                <div class="swot-matrix-grid">
+                    <!-- Strengths -->
+                    <div class="swot-panel-card s-card">
+                        <h3><i class="fa-solid fa-circle-check"></i> Strengths</h3>
+                        <ul>
+                            <li><strong>Stable Financial Performance:</strong> Overall sales volume reaching ₹11.01M with ₹1.36M in profit.</li>
+                            <li><strong>Logistics Moat:</strong> Exceptional delivery reliability of 98.7% - 99.5% on-time rates.</li>
+                            <li><strong>Diverse Category Base:</strong> High demand in high-margin categories (Vitamins, Pet Treats).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Challenges -->
+                    <div class="swot-panel-card w-card">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Challenges</h3>
+                        <ul>
+                            <li><strong>Outlet Variance:</strong> Clear skews in dark-store sales (Store 523 vs. Store 64).</li>
+                            <li><strong>Cash Overhead:</strong> Cash-on-delivery represents 24.66% of transactions, increasing security and cash-handling costs.</li>
+                            <li><strong>Perishable Risk:</strong> Fruits &amp; Vegetables represent 7.2% of sales but require strict cold chain management.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Opportunities -->
+                    <div class="swot-panel-card o-card">
+                        <h3><i class="fa-solid fa-chart-line"></i> Opportunities</h3>
+                        <ul>
+                            <li><strong>Pharmacy Integration:</strong> Expand health catalog to capitalize on high-margin Vitamins.</li>
+                            <li><strong>Subscription Bundles:</strong> Launch weekly subscription options for top-performing Dairy &amp; Bakery products.</li>
+                            <li><strong>Geo-Targeting:</strong> Run hyper-local digital promotions to boost revenue in lagging Store IDs (64, 70).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Conclusion Section (Executive Summary) -->
+            <div class="card-full">
+                <div class="exec-summary-panel">
+                    <h2><i class="fa-solid fa-file-invoice"></i> Executive Summary &amp; Business Strategy</h2>
+                    <p>Blinkit demonstrates strong performance with <strong>₹11.01M</strong> in total sales and a robust <strong>12.35% net profit margin (₹1.36M)</strong>. Analysis indicates a stable, digitally adapted customer demographic utilizing Cards, Wallets, and UPI channels for more than 75% of purchases. Growth is anchored by Dairy &amp; Bakery staples, while high-value healthcare products and pet items present the most promising areas for future expansion.</p>
+                    
+                    <p>To maximize operational efficiency, management must address dark-store revenue variations by optimizing store inventory layouts based on Store 523's successful patterns. Crucially, the delivery on-time rate remains near-perfect (above 98% across all stores), showing that the logistical backbone of the platform is solid and ready to scale.</p>
+                    
+                    <div class="exec-points-grid">
+                        <div class="exec-point">
+                            <h4>Net Margin</h4>
+                            <span class="highlight">12.35%</span>
+                        </div>
+                        <div class="exec-point">
+                            <h4>Digital Share</h4>
+                            <span>75.3%</span>
+                        </div>
+                        <div class="exec-point">
+                            <h4>Delivery On-Time</h4>
+                            <span class="highlight">99.1% avg</span>
+                        </div>
+                        <div class="exec-point">
+                            <h4>Top Hub ID</h4>
+                            <span>Store 523</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </div>
+</div>
+
+<!-- Chart initialization scripts scoped to templates/analysis.html -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const textMuted = '#94a3b8';
+        const gridColor = 'rgba(255, 255, 255, 0.05)';
+
+        // 1. Product Sales Chart (Horizontal Bar Chart)
+        const ctxProduct = document.getElementById('productChart').getContext('2d');
+        const gradProduct = ctxProduct.createLinearGradient(0, 0, 400, 0);
+        gradProduct.addColorStop(0, 'rgba(255, 219, 0, 0.15)'); // Glow Yellow start
+        gradProduct.addColorStop(1, '#ffdb00'); // Neon Yellow end
+
+        new Chart(ctxProduct, {
+            type: 'bar',
+            data: {
+                labels: ["Vitamins", "Pet Treats", "Cough Syrup", "Toilet Cleaner", "Bread", "Dish Soap", "Cat Food", "Baby Wipes", "Onions", "Baby Food"],
+                datasets: [{
+                    label: 'Sales (₹ Millions)',
+                    data: [0.26, 0.25, 0.21, 0.20, 0.19, 0.19, 0.17, 0.16, 0.14, 0.14],
+                    backgroundColor: gradProduct,
+                    borderColor: '#ffdb00',
+                    borderWidth: 1.5,
+                    borderRadius: 4,
+                    barThickness: 15
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { 
+                        backgroundColor: '#14112c', 
+                        borderColor: 'rgba(255, 255, 255, 0.1)', 
+                        borderWidth: 1,
+                        titleColor: '#ffffff', 
+                        bodyColor: '#cbd5e1',
+                        titleFont: { family: 'Outfit', weight: 'bold' },
+                        bodyFont: { family: 'Outfit' }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: gridColor },
+                        ticks: { color: textMuted, font: { family: 'Outfit' } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#ffffff', font: { family: 'Outfit', weight: 'bold' } }
+                    }
+                }
+            }
+        });
+
+        // 2. Category Share Chart (Doughnut Chart)
+        const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctxCategory, {
+            type: 'doughnut',
+            data: {
+                labels: ["Dairy & Bakery", "Pharmacy", "Fruits & Veg", "Pet Care", "Household", "Personal Care", "Snacks & Drinks", "Grocery"],
+                datasets: [{
+                    data: [639.22, 307.21, 359.00, 59.00, 394.00, 559.00, 444.24, 539.00],
+                    backgroundColor: [
+                        '#ffdb00', // Yellow
+                        '#00b236', // Green
+                        '#3b82f6', // Blue
+                        '#8b5cf6', // Purple
+                        '#ec4899', // Pink
+                        '#06b6d4', // Cyan
+                        '#f59e0b', // Amber
+                        '#10b981'  // Emerald
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#14112c'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            color: '#ffffff',
+                            boxWidth: 10,
+                            padding: 10,
+                            font: { family: 'Outfit', size: 10 }
+                        }
+                    },
+                    tooltip: { 
+                        backgroundColor: '#14112c',
+                        borderColor: 'rgba(255, 255, 255, 0.1)', 
+                        borderWidth: 1,
+                        titleFont: { family: 'Outfit' },
+                        bodyFont: { family: 'Outfit' }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+
+        // 3. Payment Method counts (Doughnut Chart)
+        const ctxPayCount = document.getElementById('payCountChart').getContext('2d');
+        new Chart(ctxPayCount, {
+            type: 'doughnut',
+            data: {
+                labels: ["Card", "Cash", "Wallet", "UPI"],
+                datasets: [{
+                    data: [25.70, 25.14, 24.88, 24.28],
+                    backgroundColor: ['#ffdb00', '#ec4899', '#00b236', '#8b5cf6'],
+                    borderWidth: 1,
+                    borderColor: '#14112c'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#14112c',
+                        borderColor: 'rgba(255, 255, 255, 0.1)', 
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) { return `Count: ${context.raw}%`; }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 4. Payment Method revenue share (Doughnut Chart)
+        const ctxPayRev = document.getElementById('payRevChart').getContext('2d');
+        new Chart(ctxPayRev, {
+            type: 'doughnut',
+            data: {
+                labels: ["Card", "Cash", "Wallet", "UPI"],
+                datasets: [{
+                    data: [26.03, 24.66, 25.16, 24.15],
+                    backgroundColor: ['#ffdb00', '#ec4899', '#00b236', '#8b5cf6'],
+                    borderWidth: 1,
+                    borderColor: '#14112c'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#14112c',
+                        borderColor: 'rgba(255, 255, 255, 0.1)', 
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) { return `Revenue: ${context.raw}%`; }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 5. Store Performance (Grouped Bar Chart)
+        const ctxStore = document.getElementById('storeChart').getContext('2d');
+        const gradStore = ctxStore.createLinearGradient(0, 0, 0, 300);
+        gradStore.addColorStop(0, '#ffdb00'); // Glowing Yellow
+        gradStore.addColorStop(1, '#8b5cf6'); // Glowing Purple
+
+        new Chart(ctxStore, {
+            type: 'bar',
+            data: {
+                labels: ["St 523", "St 24", "St 23", "St 61", "St 103", "St 20", "St 96", "St 31", "St 909", "St 70", "St 64"],
+                datasets: [{
+                    label: 'Revenue Index',
+                    data: [6.8, 6.5, 6.4, 6.2, 5.9, 5.8, 5.7, 5.7, 5.6, 5.6, 5.5],
+                    backgroundColor: gradStore,
+                    borderColor: 'rgba(255, 255, 255, 0.1)',
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    barThickness: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { 
+                        backgroundColor: '#14112c',
+                        borderColor: 'rgba(255, 255, 255, 0.1)', 
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: textMuted, font: { family: 'Outfit', size: 10 } }
+                    },
+                    y: {
+                        grid: { color: gridColor },
+                        ticks: { color: textMuted, font: { family: 'Outfit' } }
+                    }
+                }
+            }
+        });
+
+        // 6. Delivery On-Time speed (Horizontal Bar Chart)
+        const ctxDelivery = document.getElementById('deliveryChart').getContext('2d');
+        const gradDelivery = ctxDelivery.createLinearGradient(0, 0, 400, 0);
+        gradDelivery.addColorStop(0, 'rgba(0, 178, 54, 0.15)');
+        gradDelivery.addColorStop(1, '#00b236');
+
+        new Chart(ctxDelivery, {
+            type: 'bar',
+            data: {
+                labels: ["St 1", "St 2", "St 9", "St 12", "St 15", "St 16", "St 17", "St 22", "St 25", "St 28"],
+                datasets: [{
+                    label: 'On-Time %',
+                    data: [99.4, 98.9, 99.2, 98.7, 99.5, 99.1, 98.8, 99.3, 99.0, 99.4],
+                    backgroundColor: gradDelivery,
+                    borderColor: '#00b236',
+                    borderWidth: 1.5,
+                    borderRadius: 3,
+                    barThickness: 10
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { 
+                        backgroundColor: '#14112c',
+                        borderColor: 'rgba(255, 255, 255, 0.1)', 
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        min: 95,
+                        max: 100,
+                        grid: { color: gridColor },
+                        ticks: { color: textMuted, font: { family: 'Outfit' } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#ffffff', font: { family: 'Outfit', weight: 'bold', size: 10 } }
+                    }
+                }
+            }
+        });
+
+        // KPI Animated Counter Script
+        const runCounters = document.querySelectorAll('.kpi-run-count');
+        const counterOptions = { root: null, threshold: 0.1 };
+
+        const triggerAnimation = (counter) => {
+            const target = parseFloat(counter.getAttribute('data-target'));
+            const prefix = counter.getAttribute('data-prefix') || '';
+            const suffix = counter.getAttribute('data-suffix') || '';
+            const decimals = parseInt(counter.getAttribute('data-decimals') || '0');
+            
+            let current = 0;
+            const duration = 1500; // ms
+            const stepTime = 1000 / 60; // 60fps
+            const steps = duration / stepTime;
+            const increment = target / steps;
+            
+            const countFn = () => {
+                current += increment;
+                if (current >= target) {
+                    counter.innerText = prefix + target.toFixed(decimals) + suffix;
+                } else {
+                    counter.innerText = prefix + current.toFixed(decimals) + suffix;
+                    requestAnimationFrame(countFn);
+                }
+            };
+            countFn();
+        };
+
+        const counterObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    triggerAnimation(entry.target);
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, counterOptions);
+
+        runCounters.forEach(c => counterObserver.observe(c));
+    });
+</script>
+{% endblock %}
